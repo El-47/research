@@ -189,9 +189,6 @@ export default function TimelineSidebar({
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 text-[11px] text-muted-foreground font-medium">
-                    {status === 'complete' ? '✓ Complete' : 'Pending'}
-                  </p>
                 </div>
               </div>
             </button>

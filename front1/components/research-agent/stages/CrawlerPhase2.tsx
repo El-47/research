@@ -73,7 +73,7 @@ export default function CrawlerPhase2({ query, apiData, isLoading = false }: Cra
                 window.open("/mindmap", "_blank")
               }}
               className="mt-3 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 
-                         border border-blue-200 rounded text-xs font-medium 
+                         border border-blue-200 rounded-none text-xs font-medium 
                          text-blue-700 transition-colors"
             >
               View Mindmap

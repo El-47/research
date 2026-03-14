@@ -12,6 +12,7 @@ import ReactFlow, {
   Position,
 } from 'reactflow'
 import 'reactflow/dist/style.css'
+import dagre from 'dagre'
 
 // Color mapping per node type
 const NODE_COLORS: Record<string, { bg: string; border: string; text: string }> = {
@@ -82,40 +83,28 @@ function MindmapNode({ data }: { data: any }) {
   )
 }
 
-// Radial layout: root in center, children in ring, grandchildren in outer ring
-function buildRadialLayout(mindmap: any) {
+// Structured tree layout using Dagre
+function buildDagreLayout(mindmap: any) {
   const nodes: any[] = []
   const edges: any[] = []
 
-  const cx = 600
-  const cy = 450
-
-  // Root node in center
+  // First, map nodes and edges flat
   nodes.push({
     id: 'root',
     type: 'mindmap',
-    position: { x: cx - 80, y: cy - 80 },
-    data: { label: mindmap.root, nodeType: 'root' },
+    position: { x: 0, y: 0 },
+    data: { label: mindmap.title || mindmap.root || 'Paper', nodeType: 'root' },
   })
 
   const children = mindmap.children ?? []
-  const childCount = children.length
-
-  children.forEach((child: any, i: number) => {
-    // Place children evenly around the root in a circle
-    const angle = (i / childCount) * 2 * Math.PI - Math.PI / 2
-    const radius = 280
-    const cx2 = cx + radius * Math.cos(angle)
-    const cy2 = cy + radius * Math.sin(angle)
-
+  children.forEach((child: any) => {
     nodes.push({
       id: child.id,
       type: 'mindmap',
-      position: { x: cx2 - 65, y: cy2 - 65 },
+      position: { x: 0, y: 0 },
       data: { label: child.label, nodeType: child.type },
     })
 
-    // Edge from root to child
     edges.push({
       id: `root-${child.id}`,
       source: 'root',
@@ -125,28 +114,18 @@ function buildRadialLayout(mindmap: any) {
         stroke: NODE_COLORS[child.type]?.border ?? '#888780',
         strokeWidth: 2,
       },
+      animated: true,
     })
 
     const grandchildren = child.children ?? []
-    const gcCount = grandchildren.length
-
-    grandchildren.forEach((gc: any, j: number) => {
-      // Spread grandchildren in a small arc around their parent
-      const spreadAngle = gcCount > 1
-        ? angle - 0.4 + (j / (gcCount - 1)) * 0.8
-        : angle
-      const gcRadius = 200
-      const gcx = cx2 + gcRadius * Math.cos(spreadAngle)
-      const gcy = cy2 + gcRadius * Math.sin(spreadAngle)
-
+    grandchildren.forEach((gc: any) => {
       nodes.push({
         id: gc.id,
         type: 'mindmap',
-        position: { x: gcx - 65, y: gcy - 65 },
+        position: { x: 0, y: 0 },
         data: { label: gc.label, nodeType: gc.type },
       })
 
-      // Edge from child to grandchild
       edges.push({
         id: `${child.id}-${gc.id}`,
         source: child.id,
@@ -161,7 +140,44 @@ function buildRadialLayout(mindmap: any) {
     })
   })
 
-  return { nodes, edges }
+  // Apply Dagre graph layout
+  const dagreGraph = new dagre.graphlib.Graph()
+  dagreGraph.setDefaultEdgeLabel(() => ({}))
+  dagreGraph.setGraph({ rankdir: 'LR', nodesep: 40, ranksep: 180 }) // Left to Right
+
+  // Setup nodes in Dagre
+  nodes.forEach((node) => {
+    const isRoot = node.data.nodeType === 'root'
+    dagreGraph.setNode(node.id, { width: isRoot ? 160 : 130, height: isRoot ? 160 : 130 })
+  })
+
+  // Setup edges in Dagre
+  edges.forEach((edge) => {
+    dagreGraph.setEdge(edge.source, edge.target)
+  })
+
+  // Calculate layout
+  dagre.layout(dagreGraph)
+
+  // Apply calculated positions back to ReactFlow nodes
+  const layoutedNodes = nodes.map((node) => {
+    const nodeWithPosition = dagreGraph.node(node.id)
+    const isRoot = node.data.nodeType === 'root'
+    // Dagre returns the center point; ReactFlow expects the top-left corner
+    const nodeWidth = isRoot ? 160 : 130
+    const nodeHeight = isRoot ? 160 : 130
+    return {
+      ...node,
+      targetPosition: Position.Left,
+      sourcePosition: Position.Right,
+      position: {
+        x: nodeWithPosition.x - nodeWidth / 2,
+        y: nodeWithPosition.y - nodeHeight / 2,
+      },
+    }
+  })
+
+  return { nodes: layoutedNodes, edges }
 }
 
 // Inner component that uses useReactFlow hook
@@ -257,7 +273,7 @@ export default function MindmapPage() {
       })
       .then(data => {
         setMindmap(data)
-        const { nodes, edges } = buildRadialLayout(data)
+        const { nodes, edges } = buildDagreLayout(data)
         setRfNodes(nodes)
         setRfEdges(edges)
         setLoading(false)

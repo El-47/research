@@ -244,8 +244,93 @@ function getLayoutedElements(
 
 /* ── api → react-flow transform ──────────────────────────── */
 
-function toReactFlow(apiNodes: GraphNode[], apiEdges: GraphEdge[]) {
-  const rfNodes = apiNodes.map((n) => {
+function toReactFlow(
+  apiNodes: any[],
+  apiEdges: any[],
+  maxPerType: Record<string, number> = {
+    method: 8,
+    dataset: 6,
+    paper: 20,
+    gap: 10,
+    experiment: 10,
+    contradiction: 10
+  }
+) {
+  // count how many edges reference each node id
+  const edgeFreq = (id: string): number =>
+    apiEdges.filter(e => e.source === id || e.target === id).length
+
+  // sort a copy — do not mutate apiNodes
+  // for method and dataset types sort by edge frequency descending
+  // for all other types keep original order
+  const sortedNodes = [...apiNodes].sort((a, b) => {
+    if (
+      (a.type === 'method' || a.type === 'dataset') &&
+      (b.type === 'method' || b.type === 'dataset') &&
+      a.type === b.type
+    ) {
+      return edgeFreq(b.id) - edgeFreq(a.id)
+    }
+    return 0
+  })
+
+  // ── Per-paper limits for method/dataset nodes ────────────
+  // For each paper, keep only the top N most-connected method/dataset children.
+  const maxPerPaperChildren = 8;
+
+  // Build: paperId → set of child node ids (method/dataset) connected via edges
+  const paperIds = new Set(sortedNodes.filter(n => n.type === 'paper').map((n: any) => n.id));
+
+  // For each method/dataset node, track which paper(s) own it
+  const nodeParentPaper: Record<string, string> = {};
+  for (const e of apiEdges) {
+    if (paperIds.has(e.source) && !paperIds.has(e.target)) {
+      // paper → child
+      if (!nodeParentPaper[e.target]) nodeParentPaper[e.target] = e.source;
+    }
+    if (paperIds.has(e.target) && !paperIds.has(e.source)) {
+      // child → paper (reverse edge)
+      if (!nodeParentPaper[e.source]) nodeParentPaper[e.source] = e.target;
+    }
+  }
+
+  // Per-paper per-type child counts: paperId → { type → count }
+  const perPaperTypeCounts: Record<string, Record<string, number>> = {};
+  // Fallback global type counts for non-child nodes (gaps, experiments, contradictions)
+  const typeCounts: Record<string, number> = {};
+
+  const filteredNodes = sortedNodes.filter(n => {
+    const type = n.type ?? 'unknown';
+    if (type === 'paper') return true; // always keep papers
+
+    if (type === 'method' || type === 'dataset') {
+      const parentPaper = nodeParentPaper[n.id];
+      if (parentPaper) {
+        // enforce per-paper, per-type limit
+        if (!perPaperTypeCounts[parentPaper]) perPaperTypeCounts[parentPaper] = {};
+        perPaperTypeCounts[parentPaper][type] = (perPaperTypeCounts[parentPaper][type] ?? 0) + 1;
+        const limit = maxPerType[type] ?? maxPerPaperChildren;
+        return perPaperTypeCounts[parentPaper][type] <= limit;
+      }
+      // orphan method/dataset — fallback to global type limit
+      const limit = maxPerType[type] ?? Infinity;
+      typeCounts[type] = (typeCounts[type] ?? 0) + 1;
+      return typeCounts[type] <= limit;
+    }
+
+    // gaps, experiments, contradictions — global type limit as safety cap
+    const limit = maxPerType[type] ?? Infinity;
+    typeCounts[type] = (typeCounts[type] ?? 0) + 1;
+    return typeCounts[type] <= limit;
+  });
+
+  // remove edges whose source or target was filtered out
+  const validIds = new Set(filteredNodes.map((n: any) => n.id));
+  const filteredEdges = apiEdges.filter(
+    e => validIds.has(e.source) && validIds.has(e.target)
+  );
+
+  const rfNodes = filteredNodes.map((n) => {
     // Border style varies by node type for visual distinction
     const borderStyle = n.type === 'gap'
       ? `2px dashed ${NODE_BORDER[n.type] ?? '#888780'}`
@@ -279,7 +364,7 @@ function toReactFlow(apiNodes: GraphNode[], apiEdges: GraphEdge[]) {
     };
   });
 
-  const rfEdges = apiEdges.map((e, i) => ({
+  const rfEdges = filteredEdges.map((e, i) => ({
     id: `e${i}`,
     source: e.source,
     target: e.target,

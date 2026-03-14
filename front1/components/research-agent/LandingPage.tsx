@@ -5,13 +5,15 @@ import { ArrowUp } from 'lucide-react';
 import { GraduationCap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { Switch } from '@/components/ui/switch';
 
 interface LandingPageProps {
-  onStartResearch: (query: string, keywords: string[]) => void;
+  onStartResearch: (query: string, keywords: string[], maxPapers: number) => void;
 }
 
 export default function LandingPage({ onStartResearch }: LandingPageProps) {
   const [query, setQuery] = useState('');
+  const [maxPapers, setMaxPapers] = useState(3);
   const [analyzeMode, setAnalyzeMode] = useState(() => {
     if (typeof window !== 'undefined') {
       const stored = localStorage.getItem('analyze-mode');
@@ -34,7 +36,7 @@ export default function LandingPage({ onStartResearch }: LandingPageProps) {
         .filter((word) => word.length > 2)
         .slice(0, 6);
 
-      onStartResearch(query, keywords);
+      onStartResearch(query, keywords, maxPapers);
     }
   };
 
@@ -95,6 +97,24 @@ export default function LandingPage({ onStartResearch }: LandingPageProps) {
               <ArrowUp size={20} strokeWidth={2.5} />
             </Button>
           </div>
+          
+          {/* Max Papers Dropdown */}
+          <div className="absolute left-2 -bottom-10 flex items-center gap-2">
+            <label htmlFor="max-papers" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              Max Papers:
+            </label>
+            <select
+              id="max-papers"
+              value={maxPapers}
+              onChange={(e) => setMaxPapers(Number(e.target.value))}
+              className="text-xs border border-border bg-white text-foreground px-2 py-1 outline-none focus:border-primary transition-colors cursor-pointer appearance-none"
+              style={{ borderRadius: 0 }}
+            >
+              <option value={1}>1</option>
+              <option value={2}>2</option>
+              <option value={3}>3</option>
+            </select>
+          </div>
         </div>
 
         {/* Example Button */}
@@ -109,54 +129,14 @@ export default function LandingPage({ onStartResearch }: LandingPageProps) {
         </div>
       </div>
 
-      {/* Analyze Mode Toggle — fixed bottom-left */}
-      <div
-        style={{
-          position: 'fixed',
-          bottom: 16,
-          left: 16,
-          zIndex: 50,
-          display: 'flex',
-          alignItems: 'center',
-          gap: 8,
-          padding: '6px 12px',
-          background: '#FFFFFF',
-          border: '1px solid #E2E5EA',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
-          fontSize: 11,
-          fontWeight: 600,
-          color: '#1A1D23',
-        }}
-      >
-        <span style={{ color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Mode</span>
-        <button
-          onClick={() => handleModeChange(0)}
-          style={{
-            padding: '3px 10px',
-            background: analyzeMode === 0 ? '#2563EB' : '#F1F3F5',
-            color: analyzeMode === 0 ? '#FFFFFF' : '#6B7280',
-            border: '1px solid ' + (analyzeMode === 0 ? '#2563EB' : '#E2E5EA'),
-            cursor: 'pointer',
-            fontSize: 11,
-            fontWeight: 600,
-          }}
-        >
-          Cache
-        </button>
-        <button
-          onClick={() => handleModeChange(1)}
-          style={{
-            padding: '3px 10px',
-            background: analyzeMode === 1 ? '#2563EB' : '#F1F3F5',
-            color: analyzeMode === 1 ? '#FFFFFF' : '#6B7280',
-            border: '1px solid ' + (analyzeMode === 1 ? '#2563EB' : '#E2E5EA'),
-            cursor: 'pointer',
-            fontSize: 11,
-            fontWeight: 600,
-          }}
-        >
-          Live
-        </button>
+      {/* Analyze Mode Toggle — fixed bottom-left, no text */}
+      <div className="fixed bottom-4 left-4 z-50 bg-white border border-border p-2 shadow-[0_2px_8px_rgba(0,0,0,0.08)] hidden md:block" title="Toggle Live Mode">
+        <Switch
+          checked={analyzeMode === 1}
+          onCheckedChange={(checked: boolean) => handleModeChange(checked ? 1 : 0)}
+          aria-label="Analyze Mode"
+          className="border border-border"
+        />
       </div>
     </div>
   );

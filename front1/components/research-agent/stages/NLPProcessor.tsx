@@ -60,7 +60,6 @@ export default function NLPProcessor({ query, apiData, isLoading = false }: NLPP
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 text-lg font-semibold text-foreground">
-        <div ref={brainRef} className="text-2xl animate-pulse-subtle">🧠</div>
         <span>
           Sections extracted: <span ref={countRef} className="text-purple-500">0</span>
         </span>

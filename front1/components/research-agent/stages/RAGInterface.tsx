@@ -18,7 +18,6 @@ export default function RAGInterface() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 text-lg font-semibold text-foreground">
-        <span className="text-2xl">💬</span>
         <span>RAG Query Interface</span>
       </div>
 

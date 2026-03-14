@@ -40,11 +40,11 @@ export default function ResearchAgent() {
 
   const [appState, setAppState] = useState<AppState>(initialAppState);
 
-  const runCrawlRequestUntilSuccess = useCallback((question: string, requestId: number) => {
+  const runCrawlRequestUntilSuccess = useCallback((question: string, requestId: number, maxPapers: number) => {
     const payload = {
       question: question.trim(),
       topic_count: 4,
-      max_papers: 3,
+      max_papers: maxPapers,
     };
 
     const wait = (ms: number) => new Promise((resolve) => {
@@ -128,7 +128,7 @@ export default function ResearchAgent() {
       if (parsed?.isCrawlLoading && parsed?.appState?.query?.question && !parsed?.crawlData) {
         const requestId = Date.now();
         crawlRequestIdRef.current = requestId;
-        runCrawlRequestUntilSuccess(parsed.appState.query.question, requestId);
+        runCrawlRequestUntilSuccess(parsed.appState.query.question, requestId, 3); // Default on hydrate if unknown
       }
     } catch (error) {
       console.error('Failed to restore research session state:', error);
@@ -151,14 +151,14 @@ export default function ResearchAgent() {
     window.sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(payload));
   }, [appState, crawlData, isCrawlLoading, isHydrated]);
 
-  const handleStartResearch = useCallback((query: string, keywords: string[]) => {
+  const handleStartResearch = useCallback((query: string, keywords: string[], maxPapers: number) => {
     const requestId = Date.now();
     crawlRequestIdRef.current = requestId;
 
     setCrawlData(null);
     setIsCrawlLoading(true);
 
-    runCrawlRequestUntilSuccess(query, requestId);
+    runCrawlRequestUntilSuccess(query, requestId, maxPapers);
 
     setAppState((prev) => ({
       ...prev,
