@@ -166,7 +166,7 @@ export const mockAgents: Agent[] = [
     analysis:
       'Found 12 highly relevant papers on transformer architectures and pre-training methods. All papers cited between 2017-2020 with strong publication venues.',
     status: 'complete',
-    icon: '📚',
+    icon: '',
   },
   {
     id: '2',
@@ -176,7 +176,7 @@ export const mockAgents: Agent[] = [
     analysis:
       'Primary methodologies: Attention mechanisms, self-supervised learning, and transfer learning. Common framework: Pre-training then fine-tuning paradigm.',
     status: 'complete',
-    icon: '🏗️',
+    icon: '',
   },
   {
     id: '3',
@@ -186,7 +186,7 @@ export const mockAgents: Agent[] = [
     analysis:
       'Benchmarks used: GLUE, SQuAD, WMT14. Performance improvements across tasks: 2-7 BLEU points for translation, 8-15 F1 on QA tasks.',
     status: 'complete',
-    icon: '📊',
+    icon: '',
   },
   {
     id: '4',
@@ -196,7 +196,7 @@ export const mockAgents: Agent[] = [
     analysis:
       'Key limitations: Computational cost, data bias, factuality concerns. Common theme: Scalability and interpretability remain open challenges.',
     status: 'complete',
-    icon: '⚠️',
+    icon: '',
   },
 ];
 
@@ -513,7 +513,7 @@ export const mockStages: Stage[] = [
     name: 'Crawler',
     color: '#2196F3',
     status: 'complete',
-    icon: '🔍',
+    icon: '',
     description: 'Search and retrieve academic papers',
   },
   {
@@ -521,7 +521,7 @@ export const mockStages: Stage[] = [
     name: 'NLP Processor',
     color: '#9C27B0',
     status: 'complete',
-    icon: '🧠',
+    icon: '',
     description: 'Extract sections and structure content',
   },
   {
@@ -529,7 +529,7 @@ export const mockStages: Stage[] = [
     name: 'Agent Council',
     color: '#FF6F00',
     status: 'complete',
-    icon: '👥',
+    icon: '',
     description: 'Specialist agents analyze papers',
   },
   {
@@ -537,7 +537,7 @@ export const mockStages: Stage[] = [
     name: 'Knowledge Graph',
     color: '#00897B',
     status: 'complete',
-    icon: '🕸️',
+    icon: '',
     description: 'Build entity relationships',
   },
   {
@@ -545,7 +545,7 @@ export const mockStages: Stage[] = [
     name: 'RAG Interface',
     color: '#E53935',
     status: 'complete',
-    icon: '💬',
+    icon: '',
     description: 'Query with retrieved context',
   },
   {
@@ -553,7 +553,7 @@ export const mockStages: Stage[] = [
     name: 'Final Report',
     color: '#43A047',
     status: 'complete',
-    icon: '📄',
+    icon: '',
     description: 'Generate comprehensive findings',
   },
   {
@@ -561,7 +561,7 @@ export const mockStages: Stage[] = [
     name: 'Execution Trail',
     color: '#546E7A',
     status: 'complete',
-    icon: '⏱️',
+    icon: '',
     description: 'Timeline of all operations',
   },
 ];

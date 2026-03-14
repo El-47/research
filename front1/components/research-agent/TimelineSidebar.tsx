@@ -111,10 +111,10 @@ function StageGlyph({ stageId }: { stageId: StageType }) {
 function StageIcon({ stageId, color }: { stageId: StageType; color: string }) {
   return (
     <div
-      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/60 shadow-sm"
+      className="flex h-10 w-10 shrink-0 items-center justify-center border border-border shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
       style={{
         color,
-        background: `linear-gradient(135deg, ${color}22 0%, ${color}10 100%)`,
+        background: `${color}08`,
       }}
     >
       <StageGlyph stageId={stageId} />
@@ -133,29 +133,29 @@ export default function TimelineSidebar({
   const content = (
     <>
       {/* Header */}
-      <div className="border-b border-border/70 px-4 py-4">
+      <div className="border-b border-border px-4 py-4">
         <button
           onClick={onBack}
-          className="flex items-center gap-2 text-sm font-semibold text-foreground transition-all hover:text-black hover:scale-[1.02] cursor-pointer"
+          className="flex items-center gap-2 text-sm font-medium text-foreground transition-all hover:text-primary cursor-pointer"
         >
           <ChevronLeft size={16} />
           Back to Landing
         </button>
 
-        <div className="mt-4 rounded-2xl border border-border/70 bg-background/80 p-4 shadow-sm">
-          <p className="text-xs font-medium uppercase tracking-[0.18em] text-textTertiary">Research stages</p>
+        <div className="mt-4 border border-border bg-background p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+          <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-muted-foreground">Research stages</p>
           <div className="mt-2 flex items-end justify-between gap-3">
             <div>
-              <p className="text-lg font-semibold text-foreground">Explore pipeline</p>
-              <p className="text-sm text-textSecondary">Review each stage output in sequence</p>
+              <p className="text-base font-semibold text-foreground">Explore pipeline</p>
+              <p className="text-xs text-muted-foreground">Review each stage output in sequence</p>
             </div>
           </div>
         </div>
       </div>
 
       {/* Timeline */}
-      <div className="relative flex-1 overflow-y-auto p-4 space-y-3">
-        <div className="pointer-events-none absolute bottom-4 left-6 top-4 w-px bg-border/70" />
+      <div className="relative flex-1 overflow-y-auto p-4 space-y-2">
+        <div className="pointer-events-none absolute bottom-4 left-[26px] top-4 w-px bg-border" />
         {mockStages.map((stage) => {
           const status = stageStatuses[stage.id];
           const isActive = stage.id === activeStage;
@@ -165,16 +165,15 @@ export default function TimelineSidebar({
               key={stage.id}
               onClick={() => onSelectStage(stage.id)}
               className={[
-                'relative z-10 w-full rounded-2xl border p-4 text-left transition-all duration-200 border-l-4',
+                'relative z-10 w-full border p-4 text-left transition-all duration-150 border-l-[3px]',
                 isActive
-                  ? 'border-transparent bg-card shadow-md ring-2 ring-primary/25'
-                  : 'border-border/70 bg-background/80 hover:border-primary/30 hover:bg-card/70 hover:shadow-sm',
+                  ? 'border-border bg-card shadow-[0_2px_8px_rgba(0,0,0,0.06)]'
+                  : 'border-border bg-background hover:bg-card/70 hover:shadow-[0_1px_3px_rgba(0,0,0,0.04)]',
               ].join(' ')}
               style={
                 isActive
                   ? {
                       borderLeftColor: stage.color,
-                      boxShadow: `0 10px 30px -18px ${stage.color}`,
                     }
                   : { borderLeftColor: 'transparent' }
               }
@@ -183,14 +182,14 @@ export default function TimelineSidebar({
                 <StageIcon stageId={stage.id} color={stage.color} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-3">
-                    <p className="truncate text-base font-semibold text-foreground">{stage.name}</p>
+                    <p className="truncate text-sm font-semibold text-foreground">{stage.name}</p>
                     {isActive && (
-                      <span className="rounded-full bg-primary/10 px-2 py-1 text-[11px] font-medium text-primary">
+                      <span className="bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary uppercase tracking-wider">
                         Active
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 text-xs text-textSecondary">
+                  <p className="mt-1 text-[11px] text-muted-foreground font-medium">
                     {status === 'complete' ? '✓ Complete' : 'Pending'}
                   </p>
                 </div>
@@ -201,7 +200,7 @@ export default function TimelineSidebar({
       </div>
 
       {/* Footer */}
-      <div className="border-t border-border/70 px-4 py-4 text-xs text-textTertiary">
+      <div className="border-t border-border px-4 py-3 text-[10px] text-muted-foreground uppercase tracking-[0.2em]">
         <p>All stages complete</p>
       </div>
     </>
@@ -209,14 +208,14 @@ export default function TimelineSidebar({
 
   return (
     <>
-      <div className="sticky top-0 z-30 border-b border-border/70 bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80 lg:hidden">
+      <div className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur lg:hidden">
         <div className="flex items-center justify-between px-4 py-3">
           <div className="flex min-w-0 items-center gap-3">
             {activeStageData && <StageIcon stageId={activeStageData.id} color={activeStageData.color} />}
 
             <div className="min-w-0">
-            <p className="text-xs font-medium uppercase tracking-[0.16em] text-textTertiary">Research stage</p>
-            <p className="truncate text-base font-semibold text-foreground">
+            <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-muted-foreground">Research stage</p>
+            <p className="truncate text-sm font-semibold text-foreground">
               {activeStageData?.name}
             </p>
             </div>
@@ -226,13 +225,13 @@ export default function TimelineSidebar({
             <SheetTrigger asChild>
               <button
                 type="button"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border/70 bg-card/80 text-foreground shadow-sm transition-colors hover:bg-card"
+                className="inline-flex h-10 w-10 items-center justify-center border border-border bg-card text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:bg-accent"
                 aria-label="Open research stages menu"
               >
                 <Menu size={18} />
               </button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-[88vw] max-w-sm border-r border-border/70 bg-card/95 p-0 backdrop-blur-xl">
+            <SheetContent side="left" className="w-[88vw] max-w-sm border-r border-border bg-card/95 p-0 backdrop-blur-xl">
               <SheetHeader className="sr-only">
                 <SheetTitle>Research stages</SheetTitle>
                 <SheetDescription>Open the navigation menu for research stages.</SheetDescription>
@@ -243,7 +242,7 @@ export default function TimelineSidebar({
         </div>
       </div>
 
-      <aside className="hidden w-72 shrink-0 border-r border-border/70 bg-card/60 backdrop-blur-xl lg:flex lg:flex-col">
+      <aside className="hidden w-72 shrink-0 border-r border-border bg-card/60 backdrop-blur-sm lg:flex lg:flex-col">
         {content}
       </aside>
     </>

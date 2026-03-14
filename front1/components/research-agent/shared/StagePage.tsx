@@ -109,10 +109,10 @@ function StageGlyph({ stageId }: { stageId: StageType }) {
 function StageIcon({ stageId, color }: { stageId: StageType; color: string }) {
   return (
     <div
-      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/70 shadow-sm"
+      className="flex h-11 w-11 shrink-0 items-center justify-center border border-border shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
       style={{
         color,
-        background: `linear-gradient(135deg, ${color}22 0%, ${color}10 100%)`,
+        background: `${color}08`,
       }}
     >
       <StageGlyph stageId={stageId} />
@@ -147,12 +147,12 @@ export default function StagePage({ stageId, query, crawlData, isCrawlLoading }:
   return (
     <div className="flex flex-col h-screen">
       {/* Header */}
-      <div className="px-8 py-6 border-b border-gray-200 bg-white sticky top-0 z-10">
+      <div className="px-8 py-5 border-b border-border bg-card sticky top-0 z-10">
         <div className="flex items-center gap-3 mb-2">
           <StageIcon stageId={stage.id} color={stage.color} />
-          <h1 className="text-2xl font-bold text-foreground">{stage.name}</h1>
+          <h1 className="text-xl font-semibold text-foreground tracking-tight">{stage.name}</h1>
         </div>
-        <p className="text-textSecondary">{stage.description}</p>
+        <p className="text-sm text-muted-foreground">{stage.description}</p>
       </div>
 
       {/* Content */}

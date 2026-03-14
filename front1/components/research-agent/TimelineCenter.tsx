@@ -59,7 +59,7 @@ export default function TimelineCenter({
 
         {/* Active Stage Component */}
         {ActiveComponent && (
-          <div className="w-full max-w-2xl mt-8 p-6 bg-gray-50 rounded-lg border border-gray-200 animate-fadeIn">
+          <div className="w-full max-w-2xl mt-8 p-6 bg-card border border-border shadow-[0_1px_3px_rgba(0,0,0,0.04)] animate-fadeIn">
             <ActiveComponent query={query} apiData={crawlData} isLoading={isCrawlLoading} />
           </div>
         )}

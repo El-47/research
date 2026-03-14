@@ -97,12 +97,16 @@ export default function AgentCouncilPhase2({ query, apiData, isLoading = false }
         setIsAnalyzing(true);
         setErrorMessage(null);
 
+        const storedMode = localStorage.getItem('analyze-mode');
+        const mode = storedMode === '1' ? 1 : 0;
+        const payload = { ...apiData, analyze_mode: mode };
+
         const response = await fetch('http://164.52.193.157/analyze', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify(apiData),
+          body: JSON.stringify(payload),
         });
 
         if (!response.ok) {

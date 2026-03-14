@@ -45,20 +45,21 @@ export default function ProcessingPhase({
   }, [onStageComplete]);
 
   return (
-    <div className="relative min-h-screen bg-muted bg-linear-to-br from-primary/20 via-chart-1/10 to-chart-2/20 flex flex-col items-center justify-center px-4 py-12 overflow-hidden">
+    <div className="relative min-h-screen bg-background bg-research-grid flex flex-col items-center justify-center px-4 py-12 overflow-hidden">
+      {/* Subtle structural lines */}
       <div className="pointer-events-none absolute inset-0 z-0">
-        <div className="absolute -top-28 -left-20 h-80 w-80 rounded-full bg-chart-4/20 blur-3xl" />
-        <div className="absolute -bottom-32 -right-16 h-96 w-96 rounded-full bg-chart-2/20 blur-3xl" />
+        <div className="absolute top-0 left-0 w-full h-px bg-border" />
+        <div className="absolute bottom-0 left-0 w-full h-px bg-border" />
       </div>
 
       <div className="max-w-4xl w-full relative z-10">
         {/* Header */}
         <div className="mb-12 text-center">
-          <h1 className="text-3xl font-bold text-foreground mb-2">Analyzing Research</h1>
-          <p className="text-textSecondary">{query.question}</p>
+          <h1 className="text-2xl font-semibold text-foreground mb-2 tracking-tight">Analyzing Research</h1>
+          <p className="text-muted-foreground text-sm">{query.question}</p>
           <div className="mt-4 flex flex-wrap gap-2 justify-center">
             {query.keywords.map((keyword) => (
-              <span key={keyword} className="px-3 py-1 bg-card/80 border border-border/70 text-foreground text-xs rounded-full">
+              <span key={keyword} className="px-3 py-1 bg-card border border-border text-foreground text-xs font-medium tracking-wide uppercase">
                 {keyword}
               </span>
             ))}
@@ -77,10 +78,10 @@ export default function ProcessingPhase({
         </div>
 
         {/* Status Footer */}
-        <div className="mt-12 text-center text-sm text-textTertiary">
-          <p>Processing stage {Math.min(completedStages.length + 1, 7)} of 7...</p>
+        <div className="mt-12 text-center text-xs text-muted-foreground uppercase tracking-wider">
+          <p>Processing stage {Math.min(completedStages.length + 1, 7)} of 7</p>
           {isCrawlLoading && <p className="mt-2"></p>}
-          {allComplete && !isCrawlLoading && <p className="mt-2 text-green-600 font-semibold">Research complete. Transitioning...</p>}
+          {allComplete && !isCrawlLoading && <p className="mt-2 text-primary font-semibold">Research complete. Transitioning...</p>}
         </div>
       </div>
     </div>

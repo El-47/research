@@ -37,9 +37,9 @@ export default function TimelineNode({
         ref={nodeRef}
         onClick={onClick}
         className={`
-          relative w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg
-          cursor-pointer transition-all duration-300
-          ${isCompleted ? 'bg-green-500 text-white' : isActive ? 'text-white' : 'bg-gray-200 text-gray-400'}
+          relative w-12 h-12 flex items-center justify-center font-semibold text-sm
+          cursor-pointer transition-all duration-200
+          ${isCompleted ? 'bg-primary text-white' : isActive ? 'text-white' : 'bg-muted text-muted-foreground'}
         `}
         style={{ backgroundColor: isCompleted || isActive ? stage.color : undefined }}
       >
@@ -47,25 +47,25 @@ export default function TimelineNode({
         {isActive && !isCompleted && (
           <div
             ref={pulseRef}
-            className="absolute inset-0 rounded-full border-2 opacity-60"
+            className="absolute inset-0 border-2 opacity-60"
             style={{ borderColor: stage.color }}
           />
         )}
 
         {/* Status icon */}
         {isCompleted ? (
-          <span className="text-lg">✓</span>
+          <span className="text-sm">✓</span>
         ) : isActive ? (
-          <span className="text-lg">◉</span>
+          <span className="text-sm">◉</span>
         ) : (
-          <span className="text-lg">○</span>
+          <span className="text-sm">○</span>
         )}
       </div>
 
       {/* Stage label */}
       <div className="mt-3 text-center">
         <p className="text-xs font-semibold text-foreground">{stage.name}</p>
-        <p className="text-xs text-textTertiary">
+        <p className="text-xs text-muted-foreground font-medium">
           {isCompleted ? 'Complete' : isActive ? 'Processing' : 'Pending'}
         </p>
       </div>
